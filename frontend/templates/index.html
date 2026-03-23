@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SportsAgg">
+  <meta name="theme-color" content="#1a7f4b">
+
+  <title>Sports Aggregator</title>
+
+  <!-- PWA manifest -->
+  <link rel="manifest" href="/static/manifest.json">
+
+  <!-- iOS splash/icons (fallback SVG icon) -->
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- Header -->
+    <header class="page-header">
+      <h1 id="page-title">NFL — Sports Aggregator</h1>
+      <div class="subtitle" id="header-status">Loading…</div>
+    </header>
+
+    <!-- Main content area -->
+    <main class="content" id="content">
+      <div class="empty-state">
+        <div class="icon"><span class="spinner"></span></div>
+        <p>Loading data…</p>
+      </div>
+    </main>
+
+    <!-- Bottom navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-sport="nfl">
+        <span class="icon">🏈</span>NFL
+      </button>
+      <button class="nav-btn" data-sport="mlb">
+        <span class="icon">⚾</span>MLB
+      </button>
+      <button class="nav-btn" data-sport="nhl">
+        <span class="icon">🏒</span>NHL
+      </button>
+      <button class="nav-btn" data-sport="settings" onclick="renderSettings()">
+        <span class="icon">⚙️</span>Info
+      </button>
+    </nav>
+
+  </div><!-- /#app -->
+
+  <!-- Floating Action Buttons -->
+  <div class="fab-wrap">
+    <button class="fab mini" id="fab-dl" title="Download Excel">📥</button>
+    <button class="fab" id="fab-run" title="Run Scraper">▶</button>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toasts"></div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    // Settings page (inline to keep app.js clean)
+    function renderSettings() {
+      document.getElementById("page-title").textContent = "Info & Settings";
+      const content = document.getElementById("content");
+      fetch("/api/health").then(r => r.json()).then(h => {
+        content.innerHTML = `
+          <div class="settings-section">
+            <div class="settings-title">Last Run Times</div>
+            <div class="settings-item">
+              <span class="settings-label">Odds fetch</span>
+              <span class="settings-value">${h.last_odds_run ? fmtTime(h.last_odds_run) : "Never"}</span>
+            </div>
+            <div class="settings-item">
+              <span class="settings-label">Projections fetch</span>
+              <span class="settings-value">${h.last_projections_run ? fmtTime(h.last_projections_run) : "Never"}</span>
+            </div>
+            <div class="settings-item">
+              <span class="settings-label">Excel export</span>
+              <span class="settings-value">${h.last_export_run ? fmtTime(h.last_export_run) : "Never"}</span>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-title">Job Statuses</div>
+            ${Object.entries(h.job_statuses || {}).map(([k,v]) => `
+              <div class="settings-item">
+                <span class="settings-label">${k}</span>
+                <span class="settings-value" style="color:${v==='ok'?'#25a662':'#e67e22'}">${v}</span>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-title">How to Install on Phone</div>
+            <div class="card">
+              <p style="font-size:13px;line-height:1.7;color:var(--text-dim)">
+                <strong style="color:var(--text)">iOS (Safari):</strong><br>
+                Tap the Share icon → "Add to Home Screen" → Add<br><br>
+                <strong style="color:var(--text)">Android (Chrome):</strong><br>
+                Tap the menu (⋮) → "Add to Home screen" or look for the install banner
+              </p>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-title">API Docs</div>
+            <div class="settings-item" onclick="window.open('/api/docs','_blank')" style="cursor:pointer">
+              <span class="settings-label">FastAPI Swagger UI</span>
+              <span class="settings-value">/api/docs →</span>
+            </div>
+          </div>
+        `;
+      }).catch(() => {
+        content.innerHTML = '<div class="empty-state"><p>Could not load status.</p></div>';
+      });
+    }
+  </script>
+</body>
+</html>

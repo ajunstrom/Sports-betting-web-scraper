@@ -1,0 +1,56 @@
+services:
+  - type: web
+    name: sports-aggregator
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt && playwright install chromium --with-deps
+    startCommand: python main.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: THE_ODDS_API_KEY
+        sync: false
+      - key: ETR_USERNAME
+        sync: false
+      - key: ETR_PASSWORD
+        sync: false
+      - key: FOUR_FOR_FOUR_USERNAME
+        sync: false
+      - key: FOUR_FOR_FOUR_PASSWORD
+        sync: false
+      - key: FANTASYLABS_USERNAME
+        sync: false
+      - key: FANTASYLABS_PASSWORD
+        sync: false
+      - key: DOBBERHOCKEY_USERNAME
+        sync: false
+      - key: DOBBERHOCKEY_PASSWORD
+        sync: false
+      - key: ROTOGRINDERS_USERNAME
+        sync: false
+      - key: ROTOGRINDERS_PASSWORD
+        sync: false
+      - key: ENABLE_NFL
+        value: "true"
+      - key: ENABLE_MLB
+        value: "true"
+      - key: ENABLE_NHL
+        value: "true"
+      - key: ODDS_REFRESH_INTERVAL
+        value: "60"
+      - key: PROJECTIONS_REFRESH_INTERVAL
+        value: "360"
+      - key: DATABASE_URL
+        value: "sqlite:///./data/sports.db"
+      - key: EXPORT_DIR
+        value: "./exports"
+      - key: REQUEST_TIMEOUT
+        value: "30"
+      - key: REQUEST_DELAY_SECONDS
+        value: "2.0"
+      - key: MAX_RETRIES
+        value: "3"
+      - key: API_HOST
+        value: "0.0.0.0"
+      - key: API_PORT
+        value: "8000"
